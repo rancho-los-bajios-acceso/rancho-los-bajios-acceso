@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rancho Los Bajíos | Activar cuenta</title><style>
+:root{font-family:system-ui,Arial,sans-serif;color:#103e2c;background:#edf4ef}*{box-sizing:border-box}body{margin:0}header{background:#155c3d;color:white;padding:22px 6%}h1{margin:0;font-size:25px}header p{margin:4px 0}main{max-width:520px;margin:38px auto;padding:0 15px}.card{background:white;border-radius:17px;padding:26px;box-shadow:0 3px 14px #183d2a16}h2{margin-top:0}label{display:block;font-weight:650;margin-top:18px}input{display:block;width:100%;padding:13px;border:1px solid #a9c5b3;border-radius:8px;margin-top:6px;font-size:16px}button{background:#176b47;color:white;border:0;border-radius:8px;padding:13px 18px;margin-top:20px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}#estado{background:#e6f3ea;padding:14px;border-radius:9px;margin:18px 0;overflow-wrap:anywhere}small{color:#49675b}#formulario{display:none}.error{background:#ffe9e5!important;color:#852d22}
+</style></head><body><header><h1>🐄 Rancho Los Bajíos</h1><p>Activación segura de colaboradores</p></header><main><section class="card"><h2>Establecer contraseña</h2><p>Abre esta página desde el enlace de invitación enviado a tu correo.</p><div id="estado" role="status">Comprobando invitación…</div><form id="formulario"><label for="clave">Nueva contraseña</label><input id="clave" type="password" autocomplete="new-password" minlength="12" required><label for="confirmacion">Confirmar contraseña</label><input id="confirmacion" type="password" autocomplete="new-password" minlength="12" required><button id="guardar" type="submit">Guardar contraseña</button></form><small>Usa al menos 12 caracteres. No compartas tu contraseña ni el enlace de invitación. La cuenta requiere activación por el propietario antes de acceder al rancho.</small></section></main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const URL_SUPABASE='https://ubjzvgmmncbpbycdbsvu.supabase.co';
+const CLAVE_PUBLICA='REEMPLAZAR_CON_PUBLISHABLE_KEY';
+const estado=document.getElementById('estado'),form=document.getElementById('formulario'),guardar=document.getElementById('guardar');
+function mensaje(texto,error=false){estado.textContent=texto;estado.classList.toggle('error',error)}
+if(CLAVE_PUBLICA.startsWith('REEMPLAZAR_')){mensaje('La página aún no está configurada. Falta agregar la clave pública de Supabase.',true)}else{
+ const supabase=createClient(URL_SUPABASE,CLAVE_PUBLICA,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:true}});
+ let autorizado=false;
+ async function comprobar(){
+  try{
+   const {data,error}=await supabase.auth.getSession();if(error)throw error;
+   if(!data.session){mensaje('No hay una invitación válida en esta página. Abre el enlace recibido por correo o solicita uno nuevo.',true);return}
+   autorizado=true;form.style.display='block';mensaje('Enlace reconocido. Establece una contraseña nueva.');
+  }catch(e){mensaje('No se pudo validar la invitación. Solicita un enlace nuevo.',true)}
+ }
+ supabase.auth.onAuthStateChange((_evento,_sesion)=>{setTimeout(comprobar,0)});
+ await comprobar();
+ form.addEventListener('submit',async e=>{e.preventDefault();if(!autorizado)return;
+  const clave=document.getElementById('clave').value,confirmacion=document.getElementById('confirmacion').value;
+  if(clave.length<12||clave!==confirmacion){mensaje('Las contraseñas deben coincidir y tener al menos 12 caracteres.',true);return}
+  guardar.disabled=true;mensaje('Guardando contraseña…');
+  try{const {error}=await supabase.auth.updateUser({password:clave});if(error)throw error;form.style.display='none';mensaje('Contraseña guardada. Tu cuenta aún requiere habilitación del propietario. Cierra esta página.');await supabase.auth.signOut()}
+  catch(e){mensaje('No se pudo guardar la contraseña: '+(e?.message||'error desconocido'),true)}finally{guardar.disabled=false}
+ });
+}
+</script></body></html>
