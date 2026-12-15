@@ -5,7 +5,7 @@
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const URL_SUPABASE='https://ubjzvgmmncbpbycdbsvu.supabase.co';
-sb_publishable_kFZWsjoCXhbCETyCBYjJqQ_uFf2I-SV
+const CLAVE_PUBLICA = 'sb_publishable_kFZWsjoCXhbCETyCBYjJqQ_uFf2I-SV';
 const estado=document.getElementById('estado'),form=document.getElementById('formulario'),guardar=document.getElementById('guardar');
 function mensaje(texto,error=false){estado.textContent=texto;estado.classList.toggle('error',error)}
 if(CLAVE_PUBLICA.startsWith('REEMPLAZAR_')){mensaje('La página aún no está configurada. Falta agregar la clave pública de Supabase.',true)}else{
